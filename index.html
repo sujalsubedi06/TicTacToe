@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe 🎮</title>
+  <meta name="description" content="A fun, colourful Tic Tac Toe game with cute 3D characters. Play vs AI or a friend!" />
+  <meta name="theme-color" content="#3a0ca3" />
+
+  <!-- Inline SVG favicon — no external file needed -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a0ca3'/%3E%3C!-- X arm 1 --%3E%3Crect x='6' y='22' width='52' height='18' rx='9' fill='%23ff4d8b' transform='rotate(45 32 32)'/%3E%3C!-- X arm 2 --%3E%3Crect x='6' y='22' width='52' height='18' rx='9' fill='%23ff4d8b' transform='rotate(-45 32 32)'/%3E%3C!-- left eye --%3E%3Ccircle cx='24' cy='30' r='4' fill='white'/%3E%3Ccircle cx='25' cy='31' r='2.2' fill='%231a0a2e'/%3E%3Ccircle cx='25.8' cy='29.8' r='.9' fill='white'/%3E%3C!-- right eye --%3E%3Ccircle cx='40' cy='30' r='4' fill='white'/%3E%3Ccircle cx='41' cy='31' r='2.2' fill='%231a0a2e'/%3E%3Ccircle cx='41.8' cy='29.8' r='.9' fill='white'/%3E%3C/svg%3E" />
+  <!-- Fallback PNG-style via Apple touch icon (same SVG, browsers that need it) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a0ca3'/%3E%3Crect x='6' y='22' width='52' height='18' rx='9' fill='%23ff4d8b' transform='rotate(45 32 32)'/%3E%3Crect x='6' y='22' width='52' height='18' rx='9' fill='%23ff4d8b' transform='rotate(-45 32 32)'/%3E%3Ccircle cx='24' cy='30' r='4' fill='white'/%3E%3Ccircle cx='25' cy='31' r='2.2' fill='%231a0a2e'/%3E%3Ccircle cx='40' cy='30' r='4' fill='white'/%3E%3Ccircle cx='41' cy='31' r='2.2' fill='%231a0a2e'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+  <!-- ══ BACKGROUND PATTERN ══ -->
+  <div class="bg-pattern" aria-hidden="true">
+    <span>✕</span><span>◯</span><span>✕</span><span>◯</span><span>✕</span>
+    <span>◯</span><span>✕</span><span>◯</span><span>✕</span><span>◯</span>
+    <span>✕</span><span>◯</span><span>✕</span><span>◯</span><span>✕</span>
+    <span>◯</span><span>✕</span><span>◯</span><span>✕</span><span>◯</span>
+    <span>✕</span><span>◯</span><span>✕</span><span>◯</span><span>✕</span>
+  </div>
+
+  <!-- ══ SCREEN: MENU ══ -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-container">
+      <div class="logo">
+        <span class="logo-word logo-tic">TIC</span>
+        <span class="logo-word logo-tac">TAC</span>
+        <span class="logo-word logo-toe">TOE</span>
+      </div>
+      <div class="menu-chars">
+        <div class="float-char">
+          <svg class="char-svg" viewBox="0 0 100 100"><use href="#x-symbol"/></svg>
+        </div>
+        <div class="float-char delay1">
+          <svg class="char-svg" viewBox="0 0 100 100"><use href="#o-symbol"/></svg>
+        </div>
+        <div class="float-char delay2">
+          <svg class="char-svg" viewBox="0 0 100 100"><use href="#x-symbol"/></svg>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" id="btn-single">
+          <span class="btn-icon">🤖</span>
+          Singleplayer vs AI
+        </button>
+        <button class="btn btn-secondary" id="btn-multi">
+          <span class="btn-icon">👥</span>
+          Local Multiplayer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: SETUP ══ -->
+  <div id="screen-setup" class="screen">
+    <div class="setup-container">
+      <button class="back-btn" id="setup-back">← Back</button>
+      <h2 class="setup-title" id="setup-title">Setup</h2>
+      <div class="setup-form">
+        <div class="input-group">
+          <label>
+            <svg viewBox="0 0 100 100" width="22"><use href="#x-symbol"/></svg>
+            Player 1 Name
+          </label>
+          <input type="text" id="input-p1" placeholder="Enter name…" maxlength="12" />
+        </div>
+        <div class="input-group" id="p2-group">
+          <label>
+            <svg viewBox="0 0 100 100" width="22"><use href="#o-symbol"/></svg>
+            Player 2 Name
+          </label>
+          <input type="text" id="input-p2" placeholder="Enter name…" maxlength="12" />
+        </div>
+        <div class="difficulty-group" id="diff-group">
+          <label>AI Difficulty</label>
+          <div class="diff-buttons">
+            <button class="diff-btn" data-diff="easy">😊 Easy</button>
+            <button class="diff-btn active" data-diff="medium">😤 Medium</button>
+            <button class="diff-btn" data-diff="hard">💀 Hard</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-start-game">
+        <span class="btn-icon">🎮</span> Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: GAME ══ -->
+  <div id="screen-game" class="screen">
+    <div class="game-layout">
+
+      <!-- Left player card -->
+      <div class="player-card" id="card-p2">
+        <div class="player-avatar avatar-o">
+          <svg viewBox="0 0 100 100"><use href="#o-symbol"/></svg>
+        </div>
+        <div class="player-label">Player 2</div>
+        <div class="player-name" id="display-p2">JANE123</div>
+        <div class="player-piece">
+          <svg viewBox="0 0 100 100" width="32"><use href="#o-symbol"/></svg>
+        </div>
+        <div class="score-row">
+          <div class="score-item">
+            <span class="score-val" id="score-p2-wins">0</span>
+            <span class="score-lbl">Wins</span>
+          </div>
+          <div class="score-item">
+            <span class="score-val" id="score-ties">0</span>
+            <span class="score-lbl">Ties</span>
+          </div>
+          <div class="score-item">
+            <span class="score-val" id="score-p2-loss">0</span>
+            <span class="score-lbl">Loss</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Board area -->
+      <div class="board-area">
+        <div class="logo-small">
+          <span class="logo-word logo-tic">TIC</span>
+          <span class="logo-word logo-tac">TAC</span>
+          <span class="logo-word logo-toe">TOE</span>
+        </div>
+        <div class="board-wrapper">
+          <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+          </div>
+        </div>
+        <div class="turn-indicator" id="turn-indicator">
+          <span class="turn-arrow">▶</span>
+          <span id="turn-text">Your turn</span>
+        </div>
+      </div>
+
+      <!-- Right player card -->
+      <div class="player-card" id="card-p1">
+        <div class="player-avatar avatar-x">
+          <svg viewBox="0 0 100 100"><use href="#x-symbol"/></svg>
+        </div>
+        <div class="player-label">Player 1</div>
+        <div class="player-name" id="display-p1">JOHN01</div>
+        <div class="player-piece">
+          <svg viewBox="0 0 100 100" width="32"><use href="#x-symbol"/></svg>
+        </div>
+        <div class="score-row">
+          <div class="score-item">
+            <span class="score-val" id="score-p1-wins">0</span>
+            <span class="score-lbl">Wins</span>
+          </div>
+          <div class="score-item">
+            <span class="score-val" id="score-p1-loss">0</span>
+            <span class="score-lbl">Loss</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost back-game-btn" id="back-to-menu">← Menu</button>
+  </div>
+
+  <!-- ══ MODAL: RESULT ══ -->
+  <div id="modal-result" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-emoji" id="modal-emoji">🎉</div>
+      <div class="modal-title" id="modal-title">Player 1 Wins!</div>
+      <div class="modal-chars" id="modal-chars"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btn-play-again">🔄 Play Again</button>
+        <button class="btn btn-ghost" id="btn-modal-menu">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SVG DEFS ══ -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <defs>
+
+      <!-- X Symbol with 3D look + eyes + stitches -->
+      <symbol id="x-symbol" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="xg-top" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff85c2"/>
+            <stop offset="100%" stop-color="#e8195a"/>
+          </linearGradient>
+          <linearGradient id="xg-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c4124a"/>
+            <stop offset="100%" stop-color="#8b0d36"/>
+          </linearGradient>
+          <filter id="xf-shadow">
+            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#00000055"/>
+          </filter>
+        </defs>
+        <!-- Arm 1 shadow -->
+        <rect x="11" y="37" width="80" height="28" rx="14" fill="url(#xg-shadow)"
+              transform="rotate(45,50,51)" filter="url(#xf-shadow)"/>
+        <!-- Arm 2 shadow -->
+        <rect x="11" y="37" width="80" height="28" rx="14" fill="url(#xg-shadow)"
+              transform="rotate(-45,50,51)"/>
+        <!-- Arm 1 -->
+        <rect x="10" y="36" width="80" height="28" rx="14" fill="url(#xg-top)"
+              transform="rotate(45,50,50)"/>
+        <!-- Arm 2 -->
+        <rect x="10" y="36" width="80" height="28" rx="14" fill="url(#xg-top)"
+              transform="rotate(-45,50,50)"/>
+        <!-- Highlight on arm 1 -->
+        <rect x="16" y="38" width="70" height="9" rx="4.5" fill="white" opacity="0.25"
+              transform="rotate(45,50,50)"/>
+        <!-- Highlight on arm 2 -->
+        <rect x="16" y="38" width="70" height="9" rx="4.5" fill="white" opacity="0.25"
+              transform="rotate(-45,50,50)"/>
+        <!-- Stitches arm 1 -->
+        <line x1="25" y1="49" x2="75" y2="49" stroke="white" stroke-width="2" stroke-dasharray="6,5"
+              stroke-linecap="round" transform="rotate(45,50,50)" opacity="0.6"/>
+        <!-- Stitches arm 2 -->
+        <line x1="25" y1="49" x2="75" y2="49" stroke="white" stroke-width="2" stroke-dasharray="6,5"
+              stroke-linecap="round" transform="rotate(-45,50,50)" opacity="0.6"/>
+        <!-- Eyes -->
+        <circle cx="37" cy="47" r="5.5" fill="white"/>
+        <circle cx="63" cy="47" r="5.5" fill="white"/>
+        <!-- Pupils (animated via CSS) -->
+        <circle class="eye-pupil" cx="38" cy="48" r="3.2" fill="#1a0a2e"/>
+        <circle class="eye-pupil" cx="64" cy="48" r="3.2" fill="#1a0a2e"/>
+        <!-- Pupil sheen -->
+        <circle cx="39.5" cy="46.5" r="1.3" fill="white"/>
+        <circle cx="65.5" cy="46.5" r="1.3" fill="white"/>
+      </symbol>
+
+      <!-- O Symbol with 3D look + eyes + smile -->
+      <symbol id="o-symbol" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="og-main" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#7ee8ff"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="og-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0369a1"/>
+            <stop offset="100%" stop-color="#012f50"/>
+          </linearGradient>
+          <filter id="of-shadow">
+            <feDropShadow dx="2" dy="5" stdDeviation="3" flood-color="#00000055"/>
+          </filter>
+        </defs>
+        <!-- Outer ring shadow -->
+        <circle cx="51" cy="54" r="38" fill="url(#og-shadow)" filter="url(#of-shadow)"/>
+        <!-- Outer ring -->
+        <circle cx="50" cy="52" r="38" fill="url(#og-main)"/>
+        <!-- Inner cutout -->
+        <circle cx="50" cy="52" r="26" fill="#2d1060"/>
+        <!-- Highlight arc -->
+        <path d="M 22 40 Q 50 20 78 40" stroke="white" stroke-width="7"
+              fill="none" stroke-linecap="round" opacity="0.35"/>
+        <!-- Stitches on ring -->
+        <circle cx="50" cy="14.5" r="2.8" fill="white" opacity="0.65"/>
+        <circle cx="50" cy="89.5" r="2.8" fill="white" opacity="0.65"/>
+        <circle cx="12.5" cy="52" r="2.8" fill="white" opacity="0.65"/>
+        <circle cx="87.5" cy="52" r="2.8" fill="white" opacity="0.65"/>
+        <!-- Eyes -->
+        <circle cx="40" cy="48" r="5.5" fill="white"/>
+        <circle cx="60" cy="48" r="5.5" fill="white"/>
+        <!-- Pupils -->
+        <circle class="eye-pupil" cx="41" cy="49" r="3.2" fill="#1a0a2e"/>
+        <circle class="eye-pupil" cx="61" cy="49" r="3.2" fill="#1a0a2e"/>
+        <!-- Sheen -->
+        <circle cx="42.5" cy="47.5" r="1.3" fill="white"/>
+        <circle cx="62.5" cy="47.5" r="1.3" fill="white"/>
+        <!-- Smile -->
+        <path d="M 42 58 Q 50 65 58 58" stroke="white" stroke-width="2.5"
+              fill="none" stroke-linecap="round" opacity="0.7"/>
+      </symbol>
+
+    </defs>
+  </svg>
+
+  <script src="assets/game.js"></script>
+</body>
+</html>
